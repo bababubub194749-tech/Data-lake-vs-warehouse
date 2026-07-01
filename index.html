@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Lake or Warehouse? When Raw Storage Is the Better Bet</title>
+<style>
+  :root{
+    --navy:#16294f;
+    --green:#1fa46e;
+    --blue:#2563a8;
+    --yellow:#f2c811;
+    --bg:#eef2f7;
+    --surface:#ffffff;
+    --text:#242f45;
+    --muted:#586377;
+    --line:#dde4ee;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:Georgia,"Times New Roman",serif;
+    color:var(--text);
+    background:var(--bg);
+    line-height:1.7;
+  }
+  a{color:var(--blue);}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 24px;}
+
+  /* topbar */
+  .topbar{
+    background:var(--surface);
+    border-bottom:1px solid var(--line);
+    padding:16px 0;
+    position:sticky;top:0;z-index:10;
+  }
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;}
+  .brand{
+    font-family:"Segoe UI",Arial,sans-serif;
+    font-weight:700;color:var(--navy);font-size:1.05rem;
+  }
+  .brand em{color:var(--green);font-style:normal;}
+  .topbar nav a{
+    font-family:"Segoe UI",Arial,sans-serif;
+    color:var(--muted);text-decoration:none;margin-left:22px;font-size:.9rem;
+  }
+  .topbar nav a:hover{color:var(--navy);}
+
+  /* hero — split, not centered */
+  .hero{background:var(--navy);color:#fff;padding:60px 0;}
+  .hero .wrap{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:center;}
+  .hero .tag{
+    font-family:"Segoe UI",Arial,sans-serif;
+    color:var(--yellow);font-size:.8rem;letter-spacing:1.5px;
+    text-transform:uppercase;font-weight:700;margin-bottom:14px;display:block;
+  }
+  .hero h1{font-size:2.35rem;line-height:1.2;margin-bottom:18px;font-weight:700;}
+  .hero p{color:#c9d4e6;font-size:1.08rem;}
+  .hero-side{
+    background:rgba(255,255,255,.06);
+    border-left:4px solid var(--green);
+    border-radius:0 8px 8px 0;padding:22px 24px;
+    font-family:"Segoe UI",Arial,sans-serif;
+  }
+  .hero-side strong{display:block;color:var(--yellow);font-size:1.6rem;margin-bottom:2px;}
+  .hero-side span{color:#aebbd2;font-size:.9rem;}
+  .hero-side .row{margin-bottom:16px;}
+  .hero-side .row:last-child{margin-bottom:0;}
+
+  main{background:var(--bg);}
+  main section{padding:48px 0;}
+  main section:nth-of-type(odd){background:var(--surface);}
+  h2{
+    font-family:"Segoe UI",Arial,sans-serif;
+    color:var(--navy);font-size:1.55rem;margin-bottom:18px;
+  }
+  p{margin-bottom:16px;max-width:740px;}
+  h3{font-family:"Segoe UI",Arial,sans-serif;color:var(--blue);font-size:1.1rem;margin:20px 0 8px;}
+
+  .lead{font-size:1.15rem;color:var(--text);}
+
+  /* two-col comparison */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:26px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-family:"Segoe UI",Arial,sans-serif;}
+  .split > div{padding:24px;}
+  .split .lake{background:#f0f7f4;border-right:1px solid var(--line);}
+  .split .whse{background:#eef3fa;}
+  .split h3{margin-top:0;}
+  .split p{font-size:.95rem;color:var(--muted);margin-bottom:0;}
+
+  blockquote{
+    border-left:4px solid var(--yellow);
+    background:var(--bg);
+    margin:22px 0;padding:16px 22px;
+    font-style:italic;color:var(--text);
+  }
+
+  .cta-band{background:linear-gradient(95deg,var(--green),#178a5c);color:#fff;padding:40px 0;font-family:"Segoe UI",Arial,sans-serif;}
+  .cta-band h2{color:#fff;}
+  .cta-band p{color:#e4f4ec;max-width:640px;}
+
+  footer{background:var(--navy);color:#93a4c1;padding:26px 0;font-family:"Segoe UI",Arial,sans-serif;font-size:.88rem;}
+  footer .brand{color:#fff;margin-bottom:6px;}
+
+  @media(max-width:720px){
+    .hero .wrap{grid-template-columns:1fr;}
+    .split{grid-template-columns:1fr;}
+    .split .lake{border-right:none;border-bottom:1px solid var(--line);}
+    .hero h1{font-size:1.85rem;}
+    .topbar nav{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand">Raw<em>Storage</em> Notes</div>
+    <nav>
+      <a href="#when">When a lake fits</a>
+      <a href="#swamp">The swamp problem</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="tag">Storage Architecture</span>
+      <h1>Data lake or warehouse? Don't pick by the diagram — pick by your data</h1>
+      <p>A lake and a warehouse solve different problems. Teams keep choosing the one that looked good in a webinar, then wonder why nothing queries fast. Here's how to tell which your data actually wants.</p>
+    </div>
+    <div class="hero-side">
+      <div class="row"><strong>Raw</strong><span>a lake stores it as-is, schema later</span></div>
+      <div class="row"><strong>Modeled</strong><span>a warehouse wants structure up front</span></div>
+      <div class="row"><strong>Both</strong><span>plenty of shops run the two together</span></div>
+    </div>
+  </div>
+</section>
+
+<main>
+
+<section id="basics">
+  <div class="wrap">
+    <h2>The one-line difference that matters</h2>
+    <p class="lead">A warehouse makes you decide the shape of your data before you store it. A lake lets you dump it raw and figure out the shape when you need it.</p>
+    <p>That's the whole thing. Everything else — cost, speed, who can use it — falls out of that single choice. A warehouse is a filing cabinet with labeled folders. A lake is a big room where you toss everything in and sort it the day you go looking.</p>
+    <p>Neither is smarter. They're bets on when you want to pay the structuring cost — now, or later. And "later" is not free, which is the part most intros skip.</p>
+  </div>
+</section>
+
+<section id="when">
+  <div class="wrap">
+    <h2>When a lake is the right call</h2>
+    <p>Reach for a lake when you don't yet know every question you'll ask of the data. Machine learning teams love them for this — you keep raw clickstream, sensor logs, images, whatever, and shape it per-experiment instead of committing to one schema you'll regret.</p>
+    <div class="split">
+      <div class="lake">
+        <h3>A lake earns its keep when…</h3>
+        <p>Your inputs are messy and varied — JSON, logs, video, half-structured exports. Storage is cheap and volume is huge. Your analysts and data scientists want to explore before anyone locks down a model.</p>
+      </div>
+      <div class="whse">
+        <h3>A warehouse wins when…</h3>
+        <p>You already know the reports finance needs every Monday. The data's clean-ish and relational. Speed on known queries beats flexibility, and business users want to self-serve without writing Spark jobs.</p>
+      </div>
+    </div>
+    <p>Here's the trap: a lake looks cheaper because raw object storage costs almost nothing. But the modeling work doesn't vanish — it just moves downstream to whoever queries it, usually at the worst possible moment. Getting the ingestion layout and cataloging right early is exactly where bringing in <a href="https://cobit-solutions.com/en/services/data-lake-consulting-services/">data lake consulting services</a> pays off, because a lake without governance turns into a swamp faster than anyone expects.</p>
+  </div>
+</section>
+
+<section id="swamp">
+  <div class="wrap">
+    <h2>The swamp problem</h2>
+    <p>Every failed lake dies the same way. Someone spins it up, the "store everything, schema later" pitch sounds great, and eighteen months on nobody can find anything. There's no catalog, no ownership, three copies of the customer table and zero idea which one is current.</p>
+    <blockquote>A data lake with no metadata and no governance isn't a lake. It's a landfill you're paying monthly rent on.</blockquote>
+    <p>What separates a working lake from a swamp isn't the tech — it's discipline. A catalog so people can find datasets. Clear ownership per zone. Rules about what lands raw versus what gets cleaned. Boring stuff, and it's the difference between a lake that pays for itself and one that quietly bleeds budget.</p>
+    <h3>Zones keep it honest</h3>
+    <p>Most healthy lakes split into layers — a raw landing zone, a cleaned/conformed zone, and a curated zone ready for consumption. Data moves up as it earns trust. Skip the layering and you get the landfill.</p>
+  </div>
+</section>
+
+<section class="cta-band" id="both">
+  <div class="wrap">
+    <h2>Or just run both</h2>
+    <p>This isn't really a cage match. A lot of mature setups keep a lake as the raw catch-all and feed a warehouse off it for the reports business users actually run. The lake handles exploration and ML; the warehouse serves the dashboards. You pay for two things, but each one does the job it's good at instead of one doing both badly.</p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Common questions</h2>
+    <h3>Is a data lake cheaper than a warehouse?</h3>
+    <p>On storage, yes — raw object storage is dirt cheap. On total cost, not always, because the modeling and governance work you skipped upfront reappears later as engineering time. Cheap to fill, not always cheap to actually use.</p>
+    <h3>Can a small team run a data lake?</h3>
+    <p>They can, but a lake punishes a team without governance habits harder than a warehouse does. If you're two people and your data's already relational, a warehouse is usually less rope to hang yourself with.</p>
+    <h3>Do I have to choose one forever?</h3>
+    <p>No. The two coexist well, and plenty of shops start with one and add the other as needs grow. What you don't want is to keep migrating back and forth because the first choice ignored how your data actually behaves.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="brand">Raw Storage Notes</div>
+    <p>Independent write-ups on data storage architecture. Not affiliated with any vendor — just field observations on what holds up.</p>
+  </div>
+</footer>
+
+</body>
+</html>
